@@ -68,13 +68,16 @@ cat > "$STAGE/data/dataset-metadata.json" <<EOF
 EOF
 $KAGGLE datasets version -p "$STAGE/data" -m "$BATCH for $MODEL_VERSION"
 sleep 20
-for i in $(seq 1 60); do
-  STATUS=$($KAGGLE datasets status "$DATA_DS" | tail -1 | tr -d '[:space:]')
-  echo "dataset status: $STATUS"
-  [[ "$STATUS" == "ready" ]] && break
-  [[ "$STATUS" == "failed" ]] && { echo "Dataset version failed"; exit 1; }
-  [[ $i -eq 60 ]] && { echo "Dataset not ready after 15 minutes"; exit 1; }
-  sleep 15
+# both input datasets must be ready, or Kaggle can leave the kernel stuck on "Starting"
+for DS in "$DATA_DS" "$CKPT_DS"; do
+  for i in $(seq 1 60); do
+    STATUS=$($KAGGLE datasets status "$DS" | tail -1 | tr -d '[:space:]')
+    echo "dataset $DS status: $STATUS"
+    [[ "$STATUS" == "ready" ]] && break
+    [[ "$STATUS" == "failed" ]] && { echo "Dataset version failed: $DS"; exit 1; }
+    [[ $i -eq 60 ]] && { echo "Dataset $DS not ready after 15 minutes"; exit 1; }
+    sleep 15
+  done
 done
 
 echo "=== (2) Start the retraining on Kaggle (GPU T4 x2) ==="
