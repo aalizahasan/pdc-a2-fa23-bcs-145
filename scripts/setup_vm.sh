@@ -24,7 +24,7 @@ apt-get install -y jenkins
 
 # Kaggle CLI in its own virtualenv, available to every user (incl. jenkins)
 python3 -m venv /opt/kaggle-venv
-/opt/kaggle-venv/bin/pip install --quiet --upgrade pip kaggle
+/opt/kaggle-venv/bin/pip install --quiet --upgrade pip kaggle six
 ln -sf /opt/kaggle-venv/bin/kaggle /usr/local/bin/kaggle
 
 # Jenkins and the ubuntu user may run docker

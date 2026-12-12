@@ -39,7 +39,7 @@ for i in 1 2 3; do apt-get update && apt-get install -y jenkins && break; sleep 
 systemctl stop jenkins
 st "jenkins installed: $(dpkg -s jenkins | grep Version)"
 
-python3 -m venv /opt/kaggle-venv && /opt/kaggle-venv/bin/pip install -q --upgrade pip kaggle
+python3 -m venv /opt/kaggle-venv && /opt/kaggle-venv/bin/pip install -q --upgrade pip kaggle six
 ln -sf /opt/kaggle-venv/bin/kaggle /usr/local/bin/kaggle
 st "kaggle cli: $(/opt/kaggle-venv/bin/pip show kaggle | grep Version)"
 usermod -aG docker jenkins; usermod -aG docker ubuntu

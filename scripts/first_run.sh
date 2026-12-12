@@ -15,6 +15,14 @@ CKPT_DS="$KAGGLE_USER/pdc-a2-$ROLL_LC-ckpt"
 KERNEL="$KAGGLE_USER/pdc-a2-$ROLL_LC-train"
 IMAGE="$DOCKERHUB_USER/$ROLL_LC-food101"
 KAGGLE="${KAGGLE_BIN:-kaggle}"
+# Kaggle CLI 2.2.x is missing its 'six' dependency, so use our own venv that includes it
+if [[ -z "${KAGGLE_BIN:-}" ]]; then
+  KV="${HOME:-/var/lib/jenkins}/.kaggle-venv"
+  if [[ ! -x "$KV/bin/kaggle" ]] || ! "$KV/bin/python" -c "import six" 2>/dev/null; then
+    python3 -m venv "$KV" && "$KV/bin/pip" install -q --upgrade pip kaggle six
+  fi
+  KAGGLE="$KV/bin/kaggle"
+fi
 STAGE="$PWD/.stage-first"
 # When run as a Jenkins job, take the keys from Jenkins Credentials (same as jenkins/build.sh)
 if [[ -n "${KAGGLE_TOKEN:-}" ]]; then
