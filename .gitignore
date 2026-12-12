@@ -1,0 +1,11 @@
+# Trained model files are produced by Kaggle and never committed
+model/
+*.pt
+.stage/
+.kaggle-cfg/
+kaggle.json
+__pycache__/
+*.pyc
+train.txt
+test.txt
+.venv/
